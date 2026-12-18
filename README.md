@@ -4,6 +4,8 @@ Relatório de vendas para restaurantes, feito em Python com pandas. O objetivo �
 
 Este projeto usa um dataset **fictício** como demonstração.
 
+📊 **[Abrir o painel interativo](https://datastudio.google.com/reporting/87300381-8d99-42e5-a696-b8ade8004add)**: indicadores, horários de pico, dias da semana, ranking de itens, evolução mensal e canais de venda, com filtros por mês, canal e categoria.
+
 ## Principais resultados
 
 | Indicador | Valor |
@@ -65,7 +67,7 @@ Assim como acontece em dados reais, o dataset tinha problemas de qualidade que p
 - [x] **1. Exploração inicial**: entender a estrutura, os tipos e a qualidade dos dados
 - [x] **2. Limpeza**: corrigir os problemas encontrados na exploração
 - [x] **3. Análise**: responder às 5 perguntas de negócio
-- [ ] **4. Painel**: visualização interativa no Looker Studio *(a base limpa já está pronta)*
+- [x] **4. Painel**: visualização interativa no [Looker Studio (Data Studio)](https://datastudio.google.com/reporting/87300381-8d99-42e5-a696-b8ade8004add)
 - [x] **5. Conclusões**: recomendações para o restaurante
 
 Todo o processo, com o código e a explicação de cada decisão, está no notebook [`analise.ipynb`](analise.ipynb).
@@ -99,7 +101,7 @@ Resultado: **8.500 linhas** e nenhum valor vazio. A base limpa está em [`vendas
 - Python 3.13
 - pandas
 - Jupyter Notebook
-- Looker Studio *(painel)*
+- Looker Studio / Data Studio (painel interativo, com campos calculados para o ticket médio, a média por dia e a ordem dos dias da semana)
 
 ## Como rodar
 
