@@ -1,10 +1,31 @@
 # Análise de Vendas de Restaurante
 
-> 🚧 **Projeto em andamento.** Etapa atual: limpeza dos dados.
-
 Relatório de vendas para restaurantes, feito em Python com pandas. O objetivo é transformar o histórico de vendas em respostas práticas para o dono do restaurante: o que mais vende, quando o movimento é maior e como o faturamento está evoluindo.
 
 Este projeto usa um dataset **fictício** como demonstração.
+
+## Principais resultados
+
+| Indicador | Valor |
+|---|---|
+| Faturamento (ago a out/2026) | **R$ 205.745,00** |
+| Pedidos | **4.243** |
+| Ticket médio | **R$ 48,49** |
+| Crescimento de agosto para outubro | **+13,7%** (+9,5% na média por dia) |
+
+1. **O almoço sustenta o restaurante:** 62,8% do faturamento sai entre 10h e 14h, com pico das 12h às 13h (29,9% do faturamento, numa hora só). O jantar tem um segundo pico, menor, às 19h.
+2. **Sexta e sábado são os dias fortes:** o sábado fatura em média R$ 3.783 por dia, o dobro da terça (R$ 1.826).
+3. **Três pratos concentram 44% do faturamento:** Marmitex Tradicional, Marmitex Grande e Parmegiana de Frango.
+4. **Curva ABC:** 8 dos 18 itens (44%) trazem 79,7% do faturamento. As sobremesas estão todas na classe C.
+5. **O delivery já é 37,6% do faturamento**, com ticket médio de R$ 49,66, ligeiramente acima do Salão (R$ 47,29).
+
+### Recomendações
+
+- **Escala e estoque:** reforçar a equipe para o almoço de sexta e sábado, garantir o estoque da feijoada no sábado e nunca deixar faltar os itens da classe A.
+- **Terça e quarta:** os dias mais fracos são o melhor alvo para promoções, como um prato do dia com preço especial.
+- **Sobremesas:** um combo de prato + sobremesa pode aumentar o ticket médio com pouco custo de operação.
+- **Intervalo da tarde:** entre 15h e 16h quase não há vendas (0,4% do faturamento). Vale avaliar se compensa manter o atendimento completo nesse horário.
+- **Registro de dados:** padronizar o cadastro dos itens no sistema e conferir registros duplicados quando o sistema travar.
 
 ## O problema
 
@@ -29,7 +50,7 @@ Cada linha representa **um item dentro de um pedido**. Um mesmo pedido pode ter 
 | `valor_total` | Quantidade × preço unitário |
 | `forma_pagamento` | Como o cliente pagou |
 
-Assim como acontece em dados reais, o dataset tem problemas de qualidade que precisam ser tratados antes da análise.
+Assim como acontece em dados reais, o dataset tinha problemas de qualidade que precisaram ser tratados antes da análise.
 
 ## Perguntas de negócio
 
@@ -42,48 +63,43 @@ Assim como acontece em dados reais, o dataset tem problemas de qualidade que pre
 ## Etapas
 
 - [x] **1. Exploração inicial**: entender a estrutura, os tipos e a qualidade dos dados
-- [ ] **2. Limpeza**: corrigir os problemas encontrados na exploração *(em andamento)*
-- [ ] **3. Análise**: responder às 5 perguntas de negócio
-- [ ] **4. Painel**: visualização interativa no Looker Studio
-- [ ] **5. Conclusões**: recomendações para o restaurante
+- [x] **2. Limpeza**: corrigir os problemas encontrados na exploração
+- [x] **3. Análise**: responder às 5 perguntas de negócio
+- [ ] **4. Painel**: visualização interativa no Looker Studio *(a base limpa já está pronta)*
+- [x] **5. Conclusões**: recomendações para o restaurante
 
-## Resultados da exploração inicial
+Todo o processo, com o código e a explicação de cada decisão, está no notebook [`analise.ipynb`](analise.ipynb).
 
-> Valores **preliminares**, calculados antes da limpeza. Podem mudar depois que os problemas dos dados forem corrigidos.
-
-| Indicador | Valor |
-|---|---|
-| Linhas (itens vendidos) | 8.506 |
-| Pedidos distintos | 4.243 |
-| Faturamento do período | R$ 205.868,00 |
-| Ticket médio | R$ 48,52 |
-
-### O que aprendemos sobre os dados
+## Exploração inicial: o que aprendemos
 
 - **Uma linha não é um pedido.** Cada linha é um item, e um pedido tem em média 2 itens. Por isso, o número de pedidos é calculado contando os valores distintos de `id_pedido`, e não as linhas.
-- **Esse cuidado muda o resultado.** Se as linhas fossem contadas como pedidos, o ticket médio cairia para R$ 24,20, cerca de metade do valor real.
-- **Datas e horários vieram como texto.** As colunas `data` e `hora` precisam ser convertidas para que seja possível analisar meses, dias da semana e horários.
-- **Há formas de pagamento faltando.** A coluna `forma_pagamento` tem 15 valores vazios. Essas vendas aconteceram, então as linhas **não** devem ser apagadas, para não reduzir o faturamento.
+- **Esse cuidado muda o resultado.** Se as linhas fossem contadas como pedidos, o ticket médio cairia para cerca de R$ 24, metade do valor real.
 
-## Limpeza dos dados *(em andamento)*
+## Limpeza dos dados
 
 Regras seguidas: o arquivo original nunca é alterado, cada problema é investigado antes de ser corrigido, e toda correção é verificada.
 
-| Problema | Decisão | Situação |
-|---|---|---|
-| **Nomes de itens escritos de formas diferentes**: 34 nomes para 18 itens, por espaços sobrando e letras minúsculas (ex.: `'Refrigerante Lata '` e `'refrigerante lata'`) | Remover espaços com `strip()` e corrigir as 8 versões em minúsculo com um dicionário. O `title()` foi descartado porque estragava nomes como "Porção De Calabresa" | ✅ Resolvido |
-| **Linhas duplicadas**: 6 itens registrados duas vezes, que inflavam o faturamento em R$ 123,00 | Remover as cópias. Como duas unidades de um item ficam numa só linha (`quantidade` = 2), linhas idênticas não são vendas reais | ✅ Resolvido |
-| **`data` e `hora` como texto** | Converter a `data` para o tipo de data. A `hora` não foi convertida direto, porque o pandas inventaria uma data para completá-la: em vez disso, criei a coluna `hora_cheia` (10, 11, ..., 22), ideal para mostrar os horários de pico no dashboard. Validação: nenhuma venda numa segunda-feira, dia em que o restaurante fecha | ✅ Resolvido |
-| **15 formas de pagamento vazias** | Manter as linhas, porque as vendas aconteceram | ⏳ Pendente |
+| Problema | Decisão |
+|---|---|
+| **Nomes de itens escritos de formas diferentes**: 34 nomes para 18 itens, por espaços sobrando e letras minúsculas (ex.: `'Refrigerante Lata '` e `'refrigerante lata'`) | Remover espaços com `strip()` e corrigir as 8 versões em minúsculo com um dicionário. O `title()` foi descartado porque estragava nomes como "Porção De Calabresa" |
+| **Linhas duplicadas**: 6 itens registrados duas vezes, que inflavam o faturamento em R$ 123,00 | Remover as cópias. Como duas unidades de um item ficam numa só linha (`quantidade` = 2), linhas idênticas não são vendas reais |
+| **`data` e `hora` como texto** | Converter a `data` para o tipo de data. A `hora` não foi convertida direto, porque o pandas inventaria uma data para completá-la: em vez disso, foi criada a coluna `hora_cheia` (10, 11, ..., 22). Validação: nenhuma venda numa segunda-feira, dia em que o restaurante fecha |
+| **15 formas de pagamento vazias** | As linhas foram mantidas, porque as vendas aconteceram. Como cada pedido tem uma única forma de pagamento, 10 foram recuperadas das outras linhas do mesmo pedido, e 1 pelo canal (no iFood, o pagamento é sempre "iFood Online"). Os 4 casos sem nenhuma pista ficaram como "Não informado", em vez de um valor inventado |
 
-Após as correções feitas até agora, a base tem **8.500 linhas**, **4.243 pedidos**, faturamento de **R$ 205.745,00** e ticket médio de **R$ 48,49** (ainda preliminares).
+Resultado: **8.500 linhas** e nenhum valor vazio. A base limpa está em [`vendas_restaurante_limpo.csv`](vendas_restaurante_limpo.csv), com colunas de apoio para o painel (`dia_semana`, `nome_mes`, `hora_cheia` e `periodo`).
+
+## Limitações
+
+- São só **3 meses** de dados: a tendência de crescimento ainda é inicial e não permite separar crescimento de efeito sazonal.
+- O dataset não tem custos, então a análise trata de **faturamento**, e não de lucro.
+- Os dados são **fictícios**, criados para demonstração.
 
 ## Tecnologias
 
 - Python 3.13
 - pandas
 - Jupyter Notebook
-- Looker Studio *(próxima etapa)*
+- Looker Studio *(painel)*
 
 ## Como rodar
 
@@ -95,7 +111,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Depois, abra o `analise.ipynb` no Jupyter ou no VS Code e execute as células em ordem.
+Depois, abra o `analise.ipynb` no Jupyter ou no VS Code e execute todas as células em ordem (Run All). O notebook lê o arquivo original e gera o `vendas_restaurante_limpo.csv`.
 
 ## Autor
 
