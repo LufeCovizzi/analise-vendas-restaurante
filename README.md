@@ -117,4 +117,7 @@ Depois, abra o `analise.ipynb` no Jupyter ou no VS Code e execute todas as célu
 
 ## Autor
 
-**Luiz Fernando**: [GitHub](https://github.com/LufeCovizzi)
+**Luiz Fernando**: 
+[GitHub](https://github.com/LufeCovizzi) 
+[Linkedin](https://www.linkedin.com/in/luiz-fernando-covizzi/)
+
